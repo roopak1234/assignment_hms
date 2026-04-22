@@ -1,0 +1,169 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<style>
+    :root { --bg: #0f172a; --sidebar-bg: #1e293b; --text: #f8fafc; --primary: #3b82f6; --hover: #334155; }
+    body, html { margin: 0; padding: 0; font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); height: 100vh; overflow: hidden; }
+    /* Take over the entire screen, ignoring Frappe's container */
+    header, .navbar, footer, .website-footer, .breadcrumb-container { display: none !important; }
+    .page-container, .container, main { padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; }
+    .app-container { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; z-index: 9999; background: var(--bg); }
+    .sidebar { width: 260px; background: var(--sidebar-bg); padding: 2rem 1rem; border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; }
+    .logo { font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 2rem; padding: 0 1rem; }
+    .logo span { color: var(--primary); }
+    .nav-link { display: flex; align-items: center; padding: 1rem; color: #94a3b8; text-decoration: none; border-radius: 12px; margin-bottom: 0.5rem; transition: all 0.3s; font-weight: 500; }
+    .nav-link:hover, .nav-link.active { background: var(--hover); color: #fff; }
+    .nav-link i { margin-right: 12px; font-size: 1.2rem; }
+    .nav-link.active i { color: var(--primary); }
+    .main-content { flex: 1; padding: 3rem; overflow-y: auto; background: var(--bg); position: relative;}
+    .orb-2 { position: absolute; width: 400px; height: 400px; background: rgba(59, 130, 246, 0.1); border-radius: 50%; filter: blur(100px); bottom: -10%; right: -10%; z-index: 0; pointer-events: none;}
+    
+    h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; margin-top: 0; position: relative; z-index: 1; }
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 2rem; background: rgba(255,255,255,0.02); border-radius: 20px; overflow: hidden; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05); position: relative; z-index: 1; }
+    .data-table th, .data-table td { padding: 1.25rem 1.5rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.03); }
+    .data-table th { background: rgba(255,255,255,0.03); color: #94a3b8; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; }
+    .data-table tr { cursor: pointer; transition: all 0.2s; }
+    .data-table tr:hover { background: rgba(255,255,255,0.04); transform: scale(1.002); }
+    .data-table td { font-size: 0.95rem; }
+    .print-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+    }
+    .print-btn {
+        border: none;
+        border-radius: 10px;
+        padding: 0.55rem 0.85rem;
+        background: rgba(59, 130, 246, 0.18);
+        color: #bfdbfe;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+    }
+    .print-btn:hover {
+        background: rgba(59, 130, 246, 0.28);
+        transform: translateY(-1px);
+    }
+    .empty-state {
+        color: #94a3b8;
+        font-size: 0.92rem;
+    }
+</style>
+
+<div class="app-container">
+    <div class="sidebar">
+        <div class="logo">HMS <span>Portal</span></div>
+        <a href="/" class="nav-link"><i>📊</i> Dashboard</a>
+        <a href="/patients" class="nav-link active"><i>🏥</i> Patients</a>
+        <a href="/doctors" class="nav-link"><i>👨‍⚕️</i> Doctors</a>
+        <a href="/appointments" class="nav-link"><i>📅</i> Appointments</a>
+        <a href="/treatments" class="nav-link"><i>💊</i> Treatments</a>
+        <a href="/invoices" class="nav-link"><i>🧾</i> Invoices</a>
+        <a href="/reports" class="nav-link"><i>📈</i> Reports</a>
+        <div style="flex-grow:1"></div>
+        <a href="/app" class="nav-link"><i>⚙️</i> Switch to Desk</a>
+    </div>
+
+    <div class="main-content">
+        <div class="orb-2"></div>
+        <h1 style="position: relative; z-index: 1;">Patients</h1>
+        <p style="color: #94a3b8; position: relative; z-index: 1;">Manage hospital patients and records.</p>
+        <table class="data-table" id="patients-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>First Name</th>
+                    <th>Contact</th>
+                    <th>Blood Group</th>
+                    <th>Print</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="5">Loading patients...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+    frappe.ready(function() {
+        const docType = "Patient";
+        let defaultPatientPrintFormat = null;
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function getPrintUrl(recordName, formatName) {
+            return `/portal_printview?doctype=${encodeURIComponent(docType)}&name=${encodeURIComponent(recordName)}&format=${encodeURIComponent(formatName)}&trigger_print=1&no_letterhead=1`;
+        }
+
+        function openPrintPreview(recordName, formatName) {
+            window.open(getPrintUrl(recordName, formatName), "_blank", "noopener");
+        }
+
+        function renderPatients(patients) {
+            const tbody = document.querySelector("#patients-table tbody");
+            tbody.innerHTML = "";
+
+            if (patients && patients.length > 0) {
+                patients.forEach(patient => {
+                    const printButtons = defaultPatientPrintFormat
+                        ? `<div class="print-actions">
+                            <button
+                                class="print-btn"
+                                data-record-name="${escapeHtml(patient.name)}"
+                                data-format-name="${escapeHtml(defaultPatientPrintFormat.name)}"
+                                title="${escapeHtml(defaultPatientPrintFormat.name)}"
+                            >Print</button>
+                        </div>`
+                        : `<span class="empty-state">No format</span>`;
+
+                    tbody.innerHTML += `<tr onclick="window.location.href='/?type=Patient&name=${encodeURIComponent(patient.name)}'">
+                        <td style="color:var(--primary); font-weight:600;">${escapeHtml(patient.name)}</td>
+                        <td>${escapeHtml([patient.first_name, patient.last_name || ""].join(" ").trim() || "-")}</td>
+                        <td>${escapeHtml(patient.contact_details || "-")}</td>
+                        <td><span class="badge" style="background:rgba(255,255,255,0.05); padding:4px 10px; border-radius:8px;">${escapeHtml(patient.blood_group || "-")}</span></td>
+                        <td>${printButtons}</td>
+                    </tr>`;
+                });
+            } else {
+                tbody.innerHTML = `<tr><td colspan="5">No patients found.</td></tr>`;
+            }
+
+            tbody.querySelectorAll(".print-btn").forEach(button => {
+                button.addEventListener("click", function(event) {
+                    event.stopPropagation();
+                    openPrintPreview(this.dataset.recordName, this.dataset.formatName);
+                });
+            });
+        }
+
+        Promise.all([
+            new Promise(resolve => frappe.call({
+                method: "assignment_tech.assignment_tech.api.get_print_formats",
+                args: { doc_type: docType },
+                callback: function(r) {
+                    resolve(r.message || []);
+                }
+            })),
+            new Promise(resolve => frappe.call({
+                method: "assignment_tech.assignment_tech.api.get_patients",
+                args: { limit_page_length: 50 },
+                callback: function(r) {
+                    resolve(r.message || []);
+                }
+            }))
+        ]).then(([formats, patients]) => {
+            defaultPatientPrintFormat = formats.find(format => format.is_default) || formats[0] || null;
+            renderPatients(patients);
+        });
+    });
+</script>
+{% endblock %}

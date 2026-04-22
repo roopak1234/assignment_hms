@@ -1,0 +1,138 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:DOC-{YYYY}-{#}",
+ "creation": "2026-04-20 10:46:08.561366",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "sb_basic",
+  "first_name",
+  "last_name",
+  "signature_image",
+  "cb_basic",
+  "specialization",
+  "consultation_fee",
+  "contact_details",
+  "email",
+  "sb_availability",
+  "available_days",
+  "cb_availability",
+  "available_from",
+  "available_to",
+  "sb_bio",
+  "biography"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_basic",
+   "fieldtype": "Section Break",
+   "label": "Basic Information"
+  },
+  {
+   "fieldname": "first_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "First Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "last_name",
+   "fieldtype": "Data",
+   "label": "Last Name"
+  },
+  {
+   "fieldname": "signature_image",
+   "fieldtype": "Attach Image",
+   "label": "Signature Image"
+  },
+  {
+   "fieldname": "cb_basic",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "specialization",
+   "fieldtype": "Data",
+   "label": "Specialization"
+  },
+  {
+   "fieldname": "consultation_fee",
+   "fieldtype": "Currency",
+   "label": "Consultation Fee"
+  },
+  {
+   "fieldname": "contact_details",
+   "fieldtype": "Data",
+   "label": "Contact Number"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email"
+  },
+  {
+   "fieldname": "sb_availability",
+   "fieldtype": "Section Break",
+   "label": "Availability"
+  },
+  {
+   "description": "E.g. Monday, Wednesday, Friday",
+   "fieldname": "available_days",
+   "fieldtype": "Data",
+   "label": "Available Days"
+  },
+  {
+   "fieldname": "cb_availability",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "available_from",
+   "fieldtype": "Time",
+   "label": "Available From"
+  },
+  {
+   "fieldname": "available_to",
+   "fieldtype": "Time",
+   "label": "Available To"
+  },
+  {
+   "fieldname": "sb_bio",
+   "fieldtype": "Section Break",
+   "label": "Biography"
+  },
+  {
+   "fieldname": "biography",
+   "fieldtype": "Text",
+   "label": "Biography"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-04-20 14:40:00.000000",
+ "modified_by": "Administrator",
+ "module": "assignment_tech",
+ "name": "Doctor",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

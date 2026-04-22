@@ -1,0 +1,1093 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+    :root { 
+        --bg: #030712; 
+        --sidebar-bg: #0b0f1a; 
+        --text: #f8fafc; 
+        --primary: #3b82f6; 
+        --primary-glow: rgba(59, 130, 246, 0.5);
+        --accent: #8b5cf6;
+        --glass: rgba(255, 255, 255, 0.03);
+        --glass-border: rgba(255, 255, 255, 0.08);
+    }
+
+    body, html { margin: 0; padding: 0; font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); height: 100vh; overflow: hidden; }
+    header, .navbar, footer, .website-footer, .breadcrumb-container { display: none !important; }
+    .page-container, .container, main { padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; }
+    
+    .app-container { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; z-index: 9999; background: var(--bg); }
+    
+    /* Aurora Background Effects */
+    .aurora-1 { position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%); border-radius: 50%; filter: blur(100px); top: -10%; left: -10%; z-index: 0; opacity: 0.4; pointer-events: none; }
+    .aurora-2 { position: absolute; width: 500px; height: 500px; background: radial-gradient(circle, rgba(139, 92, 246, 0.3) 0%, transparent 70%); border-radius: 50%; filter: blur(100px); bottom: -10%; right: -10%; z-index: 0; opacity: 0.4; pointer-events: none; }
+
+    .sidebar { width: 260px; background: var(--sidebar-bg); padding: 2rem 1rem; border-right: 1px solid var(--glass-border); display: flex; flex-direction: column; position: relative; z-index: 10; }
+    .logo { font-family: 'Outfit', sans-serif; font-size: 1.6rem; font-weight: 900; color: #fff; margin-bottom: 2.5rem; padding: 0 1rem; letter-spacing: -1px; }
+    .logo span { color: var(--primary); text-shadow: 0 0 20px var(--primary-glow); }
+    
+    .nav-link { display: flex; align-items: center; padding: 0.85rem 1rem; color: #64748b; text-decoration: none; border-radius: 12px; margin-bottom: 0.5rem; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-weight: 500; font-size: 0.95rem; }
+    .nav-link:hover, .nav-link.active { background: var(--glass); color: #fff; transform: translateX(5px); }
+    .nav-link i { margin-right: 12px; width: 20px; transition: color 0.3s; }
+    .nav-link.active { background: linear-gradient(90deg, rgba(59, 130, 246, 0.15), transparent); border-left: 3px solid var(--primary); }
+    .nav-link.active i { color: var(--primary); }
+
+    .main-content { flex: 1; padding: 2.5rem 3.5rem; overflow-y: auto; background: var(--bg); position: relative; z-index: 5; }
+    
+    h1 { font-family: 'Outfit', sans-serif; font-size: 2.8rem; font-weight: 800; margin: 0 0 0.5rem 0; letter-spacing: -1.5px; }
+    .subtitle { color: #94a3b8; font-size: 1.1rem; margin-bottom: 2.5rem; }
+
+    /* Modern Tabs */
+    .report-tabs { display: flex; gap: 2rem; border-bottom: 1px solid var(--glass-border); margin-bottom: 2.5rem; }
+    .tab-btn { background: none; border: none; color: #64748b; padding: 1rem 0; cursor: pointer; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1rem; transition: all 0.3s; border-bottom: 2px solid transparent; }
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .tab-content { display: none; animation: fadeIn 0.5s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Bento Grid Cards */
+    .bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
+    .card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 24px; padding: 1.75rem; backdrop-filter: blur(20px); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); height: 100%; box-sizing: border-box; }
+    .card:hover { border-color: rgba(59, 130, 246, 0.3); transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+    .card-label { font-family: 'Outfit', sans-serif; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; }
+    
+    /* Metrics Display */
+    .metric-value { font-family: 'Outfit', sans-serif; font-size: 2.2rem; font-weight: 800; color: #fff; }
+    .metric-sub { font-size: 0.9rem; color: #94a3b8; margin-top: 0.5rem; }
+
+    /* Timeline Enhancement */
+    .timeline { position: relative; padding: 1rem 0; margin-left: 20px; border-left: 2px solid rgba(59, 130, 246, 0.15); }
+    .timeline-item { position: relative; margin-bottom: 2rem; padding-left: 45px; animation: slideInRight 0.5s ease both; }
+    @keyframes slideInRight { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    
+    .timeline-icon-box { position: absolute; left: -21px; top: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--sidebar-bg); border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; color: var(--primary); box-shadow: 0 0 15px var(--primary-glow); z-index: 2; }
+    
+    .timeline-card { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-radius: 20px; padding: 1.5rem; transition: all 0.3s; }
+    .timeline-card:hover { background: rgba(255, 255, 255, 0.04); border-color: var(--primary); }
+    
+    .timeline-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; }
+    .timeline-type { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); font-weight: 700; margin-bottom: 0.25rem; display: block; }
+    .timeline-date { font-size: 0.85rem; color: #64748b; }
+    .timeline-title { font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 700; margin: 0; }
+    
+    .status-pill { padding: 0.4rem 0.8rem; border-radius: 100px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+    .status-pill.success { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
+    .status-pill.progress { background: rgba(59, 130, 246, 0.1); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.2); }
+    .status-pill.warning { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); }
+
+    /* Patient Summary Header */
+    .patient-header-glass { display: none; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.05)); border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(10px); }
+    .patient-info-item { display: flex; flex-direction: column; }
+    .patient-info-label { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .patient-info-val { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
+
+    .search-ctrl { width: 100%; padding: 1.2rem; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 16px; color: #fff; margin-bottom: 2rem; outline: none; transition: all 0.3s; font-size: 1rem; }
+    .search-ctrl:focus { border-color: var(--primary); box-shadow: 0 0 15px var(--primary-glow); }
+
+    /* Quick Actions Bar */
+    .quick-actions { display: flex; gap: 1.25rem; margin-bottom: 2.5rem; overflow-x: auto; padding-bottom: 0.5rem; }
+    .action-btn { 
+        flex: 0 0 auto; 
+        display: flex; 
+        flex-direction: column; 
+        align-items: center; 
+        justify-content: center; 
+        width: 140px; 
+        height: 110px; 
+        background: var(--glass); 
+        border: 1px solid var(--glass-border); 
+        border-radius: 20px; 
+        color: #fff; 
+        text-decoration: none; 
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    .action-btn:hover { 
+        background: rgba(59, 130, 246, 0.1); 
+        border-color: var(--primary); 
+        transform: translateY(-5px); 
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+    .action-btn i { margin-bottom: 0.75rem; color: var(--primary); }
+    .action-btn span { font-size: 0.85rem; font-weight: 600; font-family: 'Outfit'; color: #94a3b8; }
+    .action-btn:hover span { color: #fff; }
+    .action-btn {
+        border: none;
+    }
+
+    .hms-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(3, 7, 18, 0.72);
+        backdrop-filter: blur(10px);
+        z-index: 10000;
+        justify-content: center;
+        align-items: center;
+        padding: 24px;
+    }
+    .hms-modal.is-active { display: flex; }
+    .modal-content {
+        width: 100%;
+        max-width: 760px;
+        max-height: 90vh;
+        overflow-y: auto;
+        background: #1e293b;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 28px;
+        padding: 2.25rem;
+        box-shadow: 0 40px 100px rgba(0,0,0,0.45);
+    }
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.75rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .modal-header h3 {
+        margin: 0;
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.9rem;
+    }
+    .close-btn {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        font-size: 2rem;
+        cursor: pointer;
+    }
+    .hms-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem 1.5rem;
+    }
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+    .form-group.full-width {
+        grid-column: span 2;
+    }
+    .form-group label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+    .form-input {
+        width: 100%;
+        box-sizing: border-box;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(255,255,255,0.08);
+        color: #fff;
+        border-radius: 14px;
+        padding: 0.95rem 1rem;
+        font-family: inherit;
+        font-size: 0.98rem;
+    }
+    .form-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    }
+    textarea.form-input {
+        min-height: 110px;
+        resize: vertical;
+    }
+    .section-kicker {
+        margin: 0;
+        color: var(--primary);
+        font-size: 0.95rem;
+        font-weight: 700;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .submit-btn {
+        grid-column: span 2;
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        padding: 1rem 1.15rem;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+        margin-top: 0.5rem;
+    }
+    .submit-btn:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+    }
+    #toast-container {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 11000;
+    }
+    .toast {
+        background: rgba(15, 23, 42, 0.95);
+        color: #fff;
+        padding: 0.95rem 1.15rem;
+        border-radius: 14px;
+        border-left: 4px solid var(--primary);
+        box-shadow: 0 16px 32px rgba(0,0,0,0.35);
+        margin-top: 0.7rem;
+        min-width: 260px;
+    }
+    .toast.error {
+        border-left-color: #ef4444;
+    }
+
+    @media (max-width: 820px) {
+        .hms-form {
+            grid-template-columns: 1fr;
+        }
+        .form-group.full-width,
+        .submit-btn {
+            grid-column: span 1;
+        }
+    }
+
+</style>
+
+<div class="app-container">
+    <div class="aurora-1"></div>
+    <div class="aurora-2"></div>
+
+    <div class="sidebar">
+        <div class="logo">HMS <span>PORTAL</span></div>
+        <nav>
+            <a href="/" class="nav-link"><i data-lucide="layout-grid"></i> Dashboard</a>
+            <a href="/patients" class="nav-link"><i data-lucide="users"></i> Patients</a>
+            <a href="/doctors" class="nav-link"><i data-lucide="briefcase"></i> Doctors</a>
+            <a href="/appointments" class="nav-link"><i data-lucide="calendar"></i> Appointments</a>
+            <a href="/treatments" class="nav-link"><i data-lucide="pill"></i> Treatments</a>
+            <a href="/invoices" class="nav-link"><i data-lucide="receipt"></i> Invoices</a>
+            <a href="/reports" class="nav-link active"><i data-lucide="line-chart"></i> Reports</a>
+        </nav>
+        <div style="flex-grow:1"></div>
+        <a href="/app" class="nav-link"><i data-lucide="settings"></i> Switch to Desk</a>
+    </div>
+
+    <div class="main-content">
+        <div id="toast-container"></div>
+        <h1>Clinical Intel</h1>
+        <p class="subtitle">Operational analytics and deep clinical insights.</p>
+
+        <div class="report-tabs">
+            <button class="tab-btn active" data-tab="analytics" onclick="switchReportTab('analytics')">EXECUTIVE DASHBOARD</button>
+            <button class="tab-btn" data-tab="history" onclick="switchReportTab('history')">PATIENT CARE TIMELINE</button>
+            <button class="tab-btn" data-tab="appointments" onclick="switchReportTab('appointments')">APPOINTMENT REPORT</button>
+        </div>
+
+        <!-- Executive Analytics Tab -->
+        <div id="analytics-tab" class="tab-content active">
+            
+            <div class="quick-actions">
+                <button type="button" class="action-btn" onclick="openModal('patientModal')">
+                    <i data-lucide="user-plus"></i>
+                    <span>Add Patient</span>
+                </button>
+                <button type="button" class="action-btn" onclick="openModal('doctorModal')">
+                    <i data-lucide="user-cog"></i>
+                    <span>Add Doctor</span>
+                </button>
+                <button type="button" class="action-btn" onclick="openModal('appointmentModal')">
+                    <i data-lucide="calendar-plus"></i>
+                    <span>Book Visit</span>
+                </button>
+                <button type="button" class="action-btn" onclick="openModal('treatmentModal')">
+                    <i data-lucide="activity"></i>
+                    <span>Start Treatment</span>
+                </button>
+                <button type="button" class="action-btn" onclick="openModal('labTestModal')">
+                    <i data-lucide="test-tube-2"></i>
+                    <span>New Lab Test</span>
+                </button>
+                <button type="button" class="action-btn" onclick="openModal('invoiceModal')">
+                    <i data-lucide="receipt"></i>
+                    <span>Create Invoice</span>
+                </button>
+            </div>
+
+            <div class="bento-grid">
+                <div class="card">
+                    <div class="card-label">Total Patients <i data-lucide="users" size="14"></i></div>
+                    <div class="metric-value" id="total_patients">0</div>
+                    <div style="height: 60px; margin-top: 1rem;"><canvas id="patientGrowthChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Upcoming Visits <i data-lucide="calendar" size="14"></i></div>
+                    <div class="metric-value" id="upcoming_apts">0</div>
+                    <div style="height: 60px; margin-top: 1rem;"><canvas id="appointmentLoadChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Healthy Recoveries <i data-lucide="check-circle" size="14"></i></div>
+                    <div class="metric-value" id="comp_treatments">0</div>
+                    <div style="height: 60px; margin-top: 1rem;"><canvas id="recoveryTrendChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="bento-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="card">
+                    <div class="card-label">Revenue Intel <i data-lucide="banknote" size="14"></i></div>
+                    <div class="metric-value" id="total_revenue">₹0</div>
+                    <div class="metric-sub" id="unpaid_revenue">Pending: ₹0</div>
+                </div>
+                <div class="card" style="grid-column: span 2;">
+                    <div class="card-label">Patient Demographics <i data-lucide="pie-chart" size="14"></i></div>
+                    <div style="height: 100px;">
+                        <canvas id="genderChartSmall"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bento-grid" style="grid-template-columns: 2fr 1fr;">
+                <div class="card">
+                    <div class="card-label">Appointment Trend <i data-lucide="activity" size="14"></i></div>
+                    <div style="height: 300px;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Status Distribution <i data-lucide="layers" size="14"></i></div>
+                    <div style="height: 300px;">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patient History Tab -->
+        <div id="history-tab" class="tab-content">
+            <div class="card">
+                <div class="card-label">Patient Selection <i data-lucide="search" size="14"></i></div>
+                <select id="patient-picker" class="search-ctrl" onchange="loadPatientTimeline(this.value)">
+                    <option value="">Search Patient Identity...</option>
+                </select>
+
+                <div id="patient-summary" class="patient-header-glass">
+                    <div class="patient-info-item">
+                        <span class="patient-info-label">Identity</span>
+                        <span class="patient-info-val" id="meta-name">-</span>
+                    </div>
+                    <div class="patient-info-item">
+                        <span class="patient-info-label">Bio Data</span>
+                        <span class="patient-info-val" id="meta-bio">-</span>
+                    </div>
+                    <div class="patient-info-item">
+                        <span class="patient-info-label">Blood Group</span>
+                        <span class="patient-info-val" id="meta-blood" style="color: #ef4444">-</span>
+                    </div>
+                    <div class="patient-info-item">
+                        <span class="patient-info-label">Critical Allergies</span>
+                        <span class="patient-info-val" id="meta-allergies" style="color: #f59e0b">-</span>
+                    </div>
+                </div>
+
+                <div id="timeline-container">
+                    <div style="text-align: center; color: #4b5563; padding: 4rem;">
+                        <i data-lucide="history" size="48" style="margin-bottom: 1rem; opacity: 0.3;"></i>
+                        <p>Select a patient to generate clinical medical timeline.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointment Report Tab -->
+        <div id="appointments-tab" class="tab-content">
+            <div class="card">
+                <div class="card-label">Appointment Log <i data-lucide="calendar" size="14"></i></div>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.95rem;">
+                        <thead style="border-bottom: 1px solid var(--glass-border); text-align: left; color: #64748b;">
+                            <tr>
+                                <th style="padding: 1rem;">Appointment ID</th>
+                                <th style="padding: 1rem;">Patient</th>
+                                <th style="padding: 1rem;">Doctor</th>
+                                <th style="padding: 1rem;">Date</th>
+                                <th style="padding: 1rem;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointment-report-body" style="color: #cbd5e1;">
+                            <tr>
+                                <td colspan="5" style="padding: 3rem; text-align: center; color: #64748b;">Loading clinical visits...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="patientModal" class="hms-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>New Patient</h3>
+            <button class="close-btn" onclick="closeModal('patientModal')">&times;</button>
+        </div>
+        <form class="hms-form" onsubmit="handleInsert(event, 'Patient', 'patientModal')">
+            <div class="form-group full-width"><p class="section-kicker">Basic Information</p></div>
+            <div class="form-group">
+                <label>First Name *</label>
+                <input type="text" name="first_name" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" name="last_name" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Date of Birth</label>
+                <input type="date" name="dob" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Gender</label>
+                <select name="gender" class="form-input">
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Blood Group</label>
+                <select name="blood_group" class="form-input">
+                    <option value="">Select Group</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Contact Number</label>
+                <input type="text" name="contact_details" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Emergency Contact</label>
+                <input type="text" name="emergency_contact" class="form-input">
+            </div>
+            <div class="form-group full-width">
+                <label>Address</label>
+                <textarea name="address" class="form-input"></textarea>
+            </div>
+            <div class="form-group full-width">
+                <label>Medical History</label>
+                <textarea name="medical_history" class="form-input"></textarea>
+            </div>
+            <div class="form-group full-width">
+                <label>Allergies</label>
+                <textarea name="allergies" class="form-input"></textarea>
+            </div>
+            <button type="submit" class="submit-btn">Save Patient</button>
+        </form>
+    </div>
+</div>
+
+<div id="doctorModal" class="hms-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>New Doctor</h3>
+            <button class="close-btn" onclick="closeModal('doctorModal')">&times;</button>
+        </div>
+        <form class="hms-form" onsubmit="handleInsert(event, 'Doctor', 'doctorModal')">
+            <div class="form-group full-width"><p class="section-kicker">Basic Information</p></div>
+            <div class="form-group">
+                <label>First Name *</label>
+                <input type="text" name="first_name" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" name="last_name" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Specialization</label>
+                <input type="text" name="specialization" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Contact Details</label>
+                <input type="text" name="contact_details" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Available Days</label>
+                <input type="text" name="available_days" class="form-input" placeholder="Mon, Wed, Fri">
+            </div>
+            <div class="form-group">
+                <label>Available From</label>
+                <input type="time" name="available_from" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Available To</label>
+                <input type="time" name="available_to" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Consultation Fee</label>
+                <input type="number" step="0.01" name="consultation_fee" class="form-input" value="0">
+            </div>
+            <div class="form-group full-width">
+                <label>Biography</label>
+                <textarea name="biography" class="form-input"></textarea>
+            </div>
+            <button type="submit" class="submit-btn">Add Doctor</button>
+        </form>
+    </div>
+</div>
+
+<div id="appointmentModal" class="hms-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Book Appointment</h3>
+            <button class="close-btn" onclick="closeModal('appointmentModal')">&times;</button>
+        </div>
+        <form class="hms-form" onsubmit="handleInsert(event, 'Appointment', 'appointmentModal')">
+            <div class="form-group">
+                <label>Patient *</label>
+                <select name="patient" class="form-input patient-select" required></select>
+            </div>
+            <div class="form-group">
+                <label>Doctor *</label>
+                <select name="doctor" class="form-input doctor-select" required></select>
+            </div>
+            <div class="form-group">
+                <label>Date *</label>
+                <input type="date" name="appointment_date" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label>Time *</label>
+                <input type="time" name="appointment_time" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label>Specialization</label>
+                <input type="text" name="specialization" class="form-input" readonly>
+            </div>
+            <div class="form-group">
+                <label>Consultation Fee</label>
+                <input type="number" name="consultation_fee" class="form-input" readonly>
+            </div>
+            <div class="form-group full-width">
+                <label>Status</label>
+                <select name="status" class="form-input">
+                    <option value="Scheduled">Scheduled</option>
+                    <option value="Arrived">Arrived</option>
+                    <option value="In Consultation">In Consultation</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+            <button type="submit" class="submit-btn">Schedule Appointment</button>
+        </form>
+    </div>
+</div>
+
+<div id="treatmentModal" class="hms-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Start Treatment</h3>
+            <button class="close-btn" onclick="closeModal('treatmentModal')">&times;</button>
+        </div>
+        <form class="hms-form" onsubmit="handleInsert(event, 'Treatment', 'treatmentModal')">
+            <div class="form-group">
+                <label>Patient *</label>
+                <select name="patient" class="form-input patient-select" required></select>
+            </div>
+            <div class="form-group">
+                <label>Doctor *</label>
+                <select name="doctor" class="form-input doctor-select" required></select>
+            </div>
+            <div class="form-group full-width">
+                <label>Appointment</label>
+                <input type="text" name="appointment" class="form-input" placeholder="APT-2026-1">
+            </div>
+            <div class="form-group">
+                <label>Treatment Date *</label>
+                <input type="date" name="treatment_date" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label>Follow-up Date</label>
+                <input type="date" name="follow_up_date" class="form-input">
+            </div>
+            <div class="form-group full-width">
+                <label>Status</label>
+                <select name="status" class="form-input">
+                    <option value="Pending">Pending</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+            <div class="form-group full-width">
+                <label>Diagnosis *</label>
+                <textarea name="diagnosis" class="form-input" required></textarea>
+            </div>
+            <div class="form-group full-width">
+                <label>Prescription</label>
+                <textarea name="prescription" class="form-input"></textarea>
+            </div>
+            <div class="form-group full-width">
+                <label>Treatment Notes</label>
+                <textarea name="notes" class="form-input"></textarea>
+            </div>
+            <button type="submit" class="submit-btn">Save Treatment</button>
+        </form>
+    </div>
+</div>
+
+<div id="labTestModal" class="hms-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>New Lab Test</h3>
+            <button class="close-btn" onclick="closeModal('labTestModal')">&times;</button>
+        </div>
+        <form class="hms-form" onsubmit="handleInsert(event, 'Lab Test', 'labTestModal')">
+            <div class="form-group">
+                <label>Patient *</label>
+                <select name="patient" class="form-input patient-select" required></select>
+            </div>
+            <div class="form-group">
+                <label>Doctor *</label>
+                <select name="doctor" class="form-input doctor-select" required></select>
+            </div>
+            <div class="form-group">
+                <label>Test Name *</label>
+                <input type="text" name="test_name" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label>Test Date *</label>
+                <input type="date" name="test_date" class="form-input" required>
+            </div>
+            <div class="form-group full-width">
+                <label>Status</label>
+                <select name="status" class="form-input">
+                    <option value="Pending">Pending</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+            <div class="form-group full-width">
+                <label>Results</label>
+                <textarea name="results" class="form-input"></textarea>
+            </div>
+            <button type="submit" class="submit-btn">Create Lab Test</button>
+        </form>
+    </div>
+</div>
+
+<div id="invoiceModal" class="hms-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Create Medical Invoice</h3>
+            <button class="close-btn" onclick="closeModal('invoiceModal')">&times;</button>
+        </div>
+        <form class="hms-form" onsubmit="handleInsert(event, 'Medical Invoice', 'invoiceModal')">
+            <div class="form-group full-width">
+                <label>Patient *</label>
+                <select name="patient" class="form-input patient-select" required></select>
+            </div>
+            <div class="form-group">
+                <label>Treatment</label>
+                <input type="text" name="treatment" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status" class="form-input">
+                    <option value="Unpaid">Unpaid</option>
+                    <option value="Paid">Paid</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Consultation Fee</label>
+                <input type="number" step="0.01" name="consultation_fee" class="form-input amount-calc" value="0">
+            </div>
+            <div class="form-group">
+                <label>Medicines Amount</label>
+                <input type="number" step="0.01" name="medicines_amount" class="form-input amount-calc" value="0">
+            </div>
+            <div class="form-group full-width">
+                <label>Total Amount</label>
+                <input type="number" step="0.01" name="total_amount" id="invoice-total" class="form-input" readonly value="0">
+            </div>
+            <button type="submit" class="submit-btn">Create Invoice</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    let statusChart, trendChart, genderChart;
+
+    function switchReportTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.toggle('active', content.id === tabId + '-tab'));
+        if (tabId === 'analytics') loadAnalytics();
+        if (tabId === 'history') loadPatientPicker();
+        if (tabId === 'appointments') loadAppointmentReport();
+    }
+
+    function loadAppointmentReport() {
+        frappe.call({
+            method: "assignment_tech.assignment_tech.api.get_appointment_report",
+            callback: function(r) {
+                const body = document.getElementById('appointment-report-body');
+                if (r.message && r.message.length > 0) {
+                    let html = '';
+                    r.message.forEach(apt => {
+                        let statusClass = 'progress';
+                        if (apt.status === 'Completed') statusClass = 'success';
+                        if (apt.status === 'Cancelled') statusClass = 'warning';
+                        
+                        html += `
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.02);">
+                                <td style="padding: 1rem; font-family: 'Outfit'; font-weight: 600;">${apt.name}</td>
+                                <td style="padding: 1rem;">${apt.patient}</td>
+                                <td style="padding: 1rem;">${apt.doctor}</td>
+                                <td style="padding: 1rem;">${apt.appointment_date} <span style="font-size: 0.8rem; color: #64748b;">${apt.appointment_time}</span></td>
+                                <td style="padding: 1rem;"><span class="status-pill ${statusClass}">${apt.status}</span></td>
+                            </tr>
+                        `;
+                    });
+                    body.innerHTML = html;
+                } else {
+                    body.innerHTML = `<tr><td colspan="5" style="padding: 3rem; text-align: center; color: #64748b;">No appointment records found.</td></tr>`;
+                }
+            }
+        });
+    }
+
+    function loadAnalytics() {
+        frappe.call({
+            method: "assignment_tech.assignment_tech.api.get_appointment_metrics",
+            callback: function(r) {
+                if (r.message) {
+                    const m = r.message;
+                    
+                    // Metrics
+                    document.getElementById('total_patients').innerHTML = m.total_patients;
+                    document.getElementById('upcoming_apts').innerHTML = m.upcoming_appointments;
+                    document.getElementById('comp_treatments').innerHTML = m.completed_treatments;
+                    
+                    const totalRev = (m.revenue['Paid'] || 0) + (m.revenue['Unpaid'] || 0);
+                    document.getElementById('total_revenue').innerHTML = '₹' + totalRev.toLocaleString();
+                    document.getElementById('unpaid_revenue').innerHTML = 'Pending: ₹' + (m.revenue['Unpaid'] || 0).toLocaleString();
+
+                    renderStatusChart(m.labels, m.counts);
+                    renderTrendChart(m.trend);
+                    renderGenderChart(m.gender);
+                    
+                    // Usage-specific Micro Charts
+                    renderMicroChart('patientGrowthChart', m.patient_growth.map(d=>d.date), m.patient_growth.map(d=>d.count), '#0891b2');
+                    renderMicroChart('appointmentLoadChart', m.trend.map(d=>d.appointment_date), m.trend.map(d=>d.count), '#3b82f6', 'bar');
+                    renderMicroChart('recoveryTrendChart', m.treatment_trend.map(d=>d.treatment_date), m.treatment_trend.map(d=>d.count), '#10b981');
+                }
+            }
+        });
+    }
+
+    function renderMicroChart(canvasId, labels, data, color, type = 'line') {
+        const ctx = document.getElementById(canvasId).getContext('2d');
+        new Chart(ctx, {
+            type: type,
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    borderColor: color,
+                    backgroundColor: type === 'bar' ? color : 'transparent',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { x: { display: false }, y: { display: false } },
+                plugins: { legend: { display: false }, tooltip: { enabled: false } }
+            }
+        });
+    }
+
+    function renderStatusChart(labels, data) {
+        const ctx = document.getElementById('statusChart').getContext('2d');
+        if (statusChart) statusChart.destroy();
+        statusChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: ['#3b82f6', '#8b5cf6', '#10b981', '#f43f5e', '#f59e0b'],
+                    borderWidth: 2,
+                    borderColor: '#0b0f1a'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '80%',
+                plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { family: 'Outfit', weight: 'bold' } } } }
+            }
+        });
+    }
+
+    function renderGenderChart(genderData) {
+        const ctx = document.getElementById('genderChartSmall').getContext('2d');
+        if (genderChart) genderChart.destroy();
+        genderChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(genderData),
+                datasets: [{
+                    data: Object.values(genderData),
+                    backgroundColor: ['#8b5cf6', '#ec4899', '#3b82f6'],
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { x: { display: false }, y: { ticks: { color: '#64748b', font: { family: 'Outfit' } }, grid: { display: false } } },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    function renderTrendChart(trendData) {
+        const ctx = document.getElementById('trendChart').getContext('2d');
+        if (trendChart) trendChart.destroy();
+        
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.4)');
+        gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+        trendChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: trendData.map(d => d.appointment_date),
+                datasets: [{
+                    label: 'Clinical Inflow',
+                    data: trendData.map(d => d.count),
+                    borderColor: '#3b82f6',
+                    borderWidth: 4,
+                    pointBackgroundColor: '#3b82f6',
+                    backgroundColor: gradient,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { ticks: { color: '#64748b', font: { family: 'Outfit' } }, grid: { display: false } },
+                    y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    function loadPatientPicker() {
+        frappe.call({
+            method: "assignment_tech.assignment_tech.api.get_patients",
+            callback: function(r) {
+                const picker = document.getElementById('patient-picker');
+                if (picker.options.length > 1) return;
+                (r.message || []).forEach(p => {
+                    let opt = document.createElement('option');
+                    opt.value = p.name;
+                    opt.text = `${p.first_name} ${p.last_name || ''} (${p.name})`;
+                    picker.add(opt);
+                });
+            }
+        });
+    }
+
+    function loadPatientTimeline(patientId) {
+        if (!patientId) {
+            document.getElementById('patient-summary').style.display = 'none';
+            return;
+        }
+        
+        frappe.call({
+            method: "assignment_tech.assignment_tech.api.get_patient_history",
+            args: { patient_id: patientId },
+            callback: function(r) {
+                if (r.message && !r.message.error) {
+                    const data = r.message;
+                    
+                    // Meta Header
+                    document.getElementById('patient-summary').style.display = 'grid';
+                    document.getElementById('meta-name').innerText = data.meta.name;
+                    document.getElementById('meta-bio').innerText = `${data.meta.gender || 'Unknown'}, ${data.meta.age || '?'} Years`;
+                    document.getElementById('meta-blood').innerText = data.meta.blood_group || '-';
+                    document.getElementById('meta-allergies').innerText = data.meta.allergies;
+
+                    // Timeline
+                    let html = `<div class="timeline">`;
+                    data.timeline.forEach((item, idx) => {
+                        html += `
+                            <div class="timeline-item" style="animation-delay: ${idx * 0.1}s">
+                                <div class="timeline-icon-box">
+                                    <i data-lucide="${item.icon}" size="18"></i>
+                                </div>
+                                <div class="timeline-card">
+                                    <div class="timeline-header">
+                                        <div>
+                                            <span class="timeline-type">${item.type}</span>
+                                            <h3 class="timeline-title">${item.title}</h3>
+                                        </div>
+                                        <span class="timeline-date">${item.date}</span>
+                                    </div>
+                                    <div style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.75rem;">${item.meta}</div>
+                                    <div style="color: #94a3b8; font-size: 0.95rem; white-space: pre-line; line-height: 1.5;">${item.details}</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                    document.getElementById('timeline-container').innerHTML = html;
+                    lucide.createIcons();
+                } else {
+                    document.getElementById('timeline-container').innerHTML = `<div style="padding: 3rem; text-align: center; color: #f43f5e">Unable to load patient records.</div>`;
+                }
+            }
+        });
+    }
+
+    function refreshLinkOptions() {
+        frappe.call({
+            method: "assignment_tech.assignment_tech.api.get_patients",
+            callback: function(r) {
+                const selects = document.querySelectorAll('.patient-select');
+                selects.forEach(select => {
+                    select.innerHTML = '<option value="">Select Patient</option>' + (r.message || []).map(patient =>
+                        `<option value="${patient.name}">${patient.first_name} ${patient.last_name || ''} (${patient.name})</option>`
+                    ).join('');
+                });
+            }
+        });
+
+        frappe.call({
+            method: "assignment_tech.assignment_tech.api.get_doctors",
+            callback: function(r) {
+                const selects = document.querySelectorAll('.doctor-select');
+                selects.forEach(select => {
+                    select.innerHTML = '<option value="">Select Doctor</option>' + (r.message || []).map(doctor =>
+                        `<option value="${doctor.name}" data-specialization="${doctor.specialization || ''}" data-fee="${doctor.consultation_fee || 0}">${doctor.first_name} ${doctor.last_name || ''} (${doctor.specialization || 'General'})</option>`
+                    ).join('');
+                });
+            }
+        });
+    }
+
+    window.openModal = function(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.add('is-active');
+        const form = modal.querySelector('form');
+        if (form) form.reset();
+        refreshLinkOptions();
+
+        const today = frappe.datetime.get_today();
+        modal.querySelectorAll('input[type="date"]').forEach(input => {
+            if (!input.value) input.value = today;
+        });
+    }
+
+    window.closeModal = function(id) {
+        const modal = document.getElementById(id);
+        if (modal) modal.classList.remove('is-active');
+    }
+
+    window.showToast = function(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type === 'error' ? 'error' : ''}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3500);
+    }
+
+    window.handleInsert = function(event, doctype, modalId) {
+        event.preventDefault();
+        const form = event.target;
+        const data = {};
+        new FormData(form).forEach((value, key) => {
+            data[key] = value;
+        });
+
+        frappe.call({
+            method: "frappe.client.insert",
+            args: { doc: { doctype, ...data } },
+            callback: function(r) {
+                if (r.message) {
+                    showToast(`${doctype} created successfully.`);
+                    closeModal(modalId);
+                    form.reset();
+                    loadAnalytics();
+                    loadPatientPicker();
+                    loadAppointmentReport();
+                }
+            },
+            error: function(r) {
+                let errorMsg = `Could not create ${doctype}.`;
+                if (r && r._server_messages) {
+                    try {
+                        const messages = JSON.parse(r._server_messages);
+                        const parsed = JSON.parse(messages[messages.length - 1]);
+                        errorMsg = parsed.message || errorMsg;
+                    } catch (e) {
+                        // keep fallback
+                    }
+                }
+                showToast(errorMsg, 'error');
+            }
+        });
+    }
+
+    frappe.ready(() => {
+        lucide.createIcons();
+        loadAnalytics();
+        loadPatientPicker();
+        refreshLinkOptions();
+        
+        // One-time sync to force Desk Dashboard updates (Cards to Charts)
+        frappe.call({ method: "assignment_tech.assignment_tech.api.sync_dashboard" });
+
+        document.addEventListener('change', function(e) {
+            if (e.target.matches('#appointmentModal .doctor-select')) {
+                const option = e.target.options[e.target.selectedIndex];
+                const form = e.target.closest('form');
+                form.querySelector('[name="specialization"]').value = option?.dataset.specialization || '';
+                form.querySelector('[name="consultation_fee"]').value = option?.dataset.fee || 0;
+            }
+        });
+
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('amount-calc')) {
+                const form = e.target.closest('form');
+                const consultation = parseFloat(form.querySelector('[name="consultation_fee"]').value) || 0;
+                const medicines = parseFloat(form.querySelector('[name="medicines_amount"]').value) || 0;
+                form.querySelector('#invoice-total').value = (consultation + medicines).toFixed(2);
+            }
+        });
+    });
+</script>
+{% endblock %}

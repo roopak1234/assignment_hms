@@ -4,3 +4,4 @@
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
+assignment_tech.assignment_tech.patches.post_model_sync.create_hms_dashboard

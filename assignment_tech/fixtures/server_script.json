@@ -1,0 +1,22 @@
+[
+ {
+  "doctype": "Server Script",
+  "name": "HMS Update Appointment Status After Completion",
+  "script_type": "DocType Event",
+  "reference_doctype": "Treatment",
+  "doctype_event": "After Save",
+  "module": "assignment_tech",
+  "disabled": 0,
+  "script": "if doc.appointment and doc.status == \"Completed\":\n    frappe.db.set_value(\"Appointment\", doc.appointment, \"status\", \"Completed\")\n"
+ },
+ {
+  "doctype": "Server Script",
+  "name": "HMS Maintain Patient Treatment History",
+  "script_type": "DocType Event",
+  "reference_doctype": "Treatment",
+  "doctype_event": "After Save",
+  "module": "assignment_tech",
+  "disabled": 0,
+  "script": "if doc.patient:\n    treatments = frappe.get_all(\n        \"Treatment\",\n        filters={\"patient\": doc.patient},\n        fields=[\"treatment_date\", \"diagnosis\", \"status\", \"doctor\"],\n        order_by=\"treatment_date desc, modified desc\",\n    )\n    lines = []\n    for row in treatments:\n        if row.treatment_date and row.diagnosis:\n            lines.append(f\"{row.treatment_date}: {row.diagnosis} ({row.status}) - {row.doctor}\")\n    frappe.db.set_value(\"Patient\", doc.patient, \"treatment_history_summary\", \"\\n\".join(lines) or None, update_modified=False)\n"
+ }
+]

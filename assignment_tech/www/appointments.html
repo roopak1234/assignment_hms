@@ -1,0 +1,145 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<style>
+    :root { --bg: #0f172a; --sidebar-bg: #1e293b; --text: #f8fafc; --primary: #3b82f6; --hover: #334155; }
+    body, html { margin: 0; padding: 0; font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); height: 100vh; overflow: hidden; }
+    header, .navbar, footer, .website-footer, .breadcrumb-container { display: none !important; }
+    .page-container, .container, main { padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; }
+    .app-container { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; z-index: 9999; background: var(--bg); }
+    .sidebar { width: 260px; background: var(--sidebar-bg); padding: 2rem 1rem; border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; }
+    .logo { font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 2rem; padding: 0 1rem; }
+    .logo span { color: var(--primary); }
+    .nav-link { display: flex; align-items: center; padding: 1rem; color: #94a3b8; text-decoration: none; border-radius: 12px; margin-bottom: 0.5rem; transition: all 0.3s; font-weight: 500; }
+    .nav-link:hover, .nav-link.active { background: var(--hover); color: #fff; }
+    .nav-link i { margin-right: 12px; font-size: 1.2rem; }
+    .nav-link.active i { color: var(--primary); }
+    .main-content { flex: 1; padding: 3rem; overflow-y: auto; background: var(--bg); position: relative;}
+    .orb-2 { position: absolute; width: 400px; height: 400px; background: rgba(59, 130, 246, 0.1); border-radius: 50%; filter: blur(100px); bottom: -10%; right: -10%; z-index: 0; pointer-events: none;}
+    
+    h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; margin-top: 0; position: relative; z-index: 1; }
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 2rem; background: rgba(255,255,255,0.02); border-radius: 20px; overflow: hidden; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05); position: relative; z-index: 1; }
+    .data-table th, .data-table td { padding: 1.25rem 1.5rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.03); }
+    .data-table th { background: rgba(255,255,255,0.03); color: #94a3b8; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; }
+    .data-table tr { cursor: pointer; transition: all 0.2s; }
+    .data-table tr:hover { background: rgba(255,255,255,0.04); transform: scale(1.002); }
+    .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+    .badge-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .badge-indigo { background: rgba(99, 102, 241, 0.15); color: #818cf8; }
+    .badge-purple { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+    .badge-green { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+    .badge-red { background: rgba(248, 113, 113, 0.15); color: #f87171; }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+
+    /* Status Action Buttons */
+    .btn-status {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-status:hover { transform: translateY(-1px); filter: brightness(1.1); }
+    .btn-status-blue { background: var(--primary); color: #fff; }
+    .btn-status-purple { background: #8b5cf6; color: #fff; }
+    .btn-status-green { background: #10b981; color: #fff; }
+</style>
+
+<div class="app-container">
+    <div class="sidebar">
+        <div class="logo">HMS <span>Portal</span></div>
+        <a href="/" class="nav-link"><i>📊</i> Dashboard</a>
+        <a href="/patients" class="nav-link"><i>🏥</i> Patients</a>
+        <a href="/doctors" class="nav-link"><i>👨‍⚕️</i> Doctors</a>
+        <a href="/appointments" class="nav-link active"><i>📅</i> Appointments</a>
+        <a href="/treatments" class="nav-link"><i>💊</i> Treatments</a>
+        <a href="/invoices" class="nav-link"><i>🧾</i> Invoices</a>
+        <a href="/reports" class="nav-link"><i>📈</i> Reports</a>
+        <div style="flex-grow:1"></div>
+        <a href="/app" class="nav-link"><i>⚙️</i> Switch to Desk</a>
+    </div>
+
+    <div class="main-content">
+        <div class="orb-2"></div>
+        <h1 style="position: relative; z-index: 1;">Appointments</h1>
+        <p style="color: #94a3b8; position: relative; z-index: 1;">View all scheduled and completed appointments.</p>
+        <table class="data-table" id="app-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="6">Loading appointments...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+    frappe.ready(function() {
+        frappe.call({
+            method: "assignment_tech.assignment_tech.api.get_appointments",
+            args: { limit_page_length: 50 },
+            callback: function(r) {
+                let tbody = document.querySelector("#app-table tbody");
+                tbody.innerHTML = "";
+                if(r.message && r.message.length > 0) {
+                    r.message.forEach(a => {
+                        let badgeClass = 'badge-blue';
+                        if (a.status === 'Arrived') badgeClass = 'badge-indigo';
+                        if (a.status === 'In Consultation') badgeClass = 'badge-purple';
+                        if (a.status === 'Completed') badgeClass = 'badge-green';
+                        if (a.status === 'Cancelled') badgeClass = 'badge-red';
+                        
+                        let actionBtn = '';
+                        if (a.status === 'Scheduled') {
+                            actionBtn = `<button class="btn-status btn-status-blue" onclick="event.stopPropagation(); advanceAppointmentStatus('${a.name}', '${a.status}')">Check In</button>`;
+                        } else if (a.status === 'Arrived') {
+                            actionBtn = `<button class="btn-status btn-status-purple" onclick="event.stopPropagation(); advanceAppointmentStatus('${a.name}', '${a.status}')">Consult</button>`;
+                        } else if (a.status === 'In Consultation') {
+                            actionBtn = `<button class="btn-status btn-status-green" onclick="event.stopPropagation(); advanceAppointmentStatus('${a.name}', '${a.status}')">Complete</button>`;
+                        }
+
+                        tbody.innerHTML += `<tr onclick="window.location.href='/?type=Appointment&name=${a.name}'">
+                            <td style="color:var(--primary); font-weight:600;">${a.name}</td>
+                            <td>${a.patient}</td>
+                            <td>${a.doctor}</td>
+                            <td>${a.appointment_date || '-'}</td>
+                            <td><span class="badge ${badgeClass}">${a.status}</span></td>
+                            <td>${actionBtn}</td>
+                        </tr>`;
+                    });
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="6">No appointments found.</td></tr>`;
+                }
+            }
+        });
+    });
+
+    function advanceAppointmentStatus(name, currentStatus) {
+        frappe.call({
+            method: "assignment_tech.assignment_tech.doctype.appointment.appointment.advance_status",
+            args: { name: name },
+            callback: function(r) {
+                if (r.message && r.message.success) {
+                    // Refresh current view
+                    window.location.reload();
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

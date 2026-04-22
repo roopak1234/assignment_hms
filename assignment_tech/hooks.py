@@ -57,12 +57,21 @@ app_license = "mit"
 # ----------
 
 # application home page (will override Website Settings)
-# home_page = "login"
+home_page = "index"
 
 # website user home page (by Role)
-# role_home_page = {
-# 	"Role": "home_page"
-# }
+role_home_page = {
+	"Administrator": "index",
+	"System Manager": "index",
+	"Guest": "index"
+}
+
+fixtures = [
+	{
+		"dt": "Server Script",
+		"filters": [["module", "=", "assignment_tech"]],
+	}
+]
 
 # Generators
 # ----------
@@ -137,34 +146,28 @@ app_license = "mit"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Appointment": {
+		# Triggered right after a new appointment is created.
+		"after_insert": "assignment_tech.assignment_tech.notifications.send_appointment_confirmation"
+	}
+}
 
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"assignment_tech.tasks.all"
-# 	],
-# 	"daily": [
-# 		"assignment_tech.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"assignment_tech.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"assignment_tech.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"assignment_tech.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"daily": [
+		# Background reminder job for upcoming appointments.
+		"assignment_tech.assignment_tech.notifications.send_appointment_reminders"
+	],
+	"weekly": [
+		# Background summary job for patient and treatment activity.
+		"assignment_tech.assignment_tech.notifications.send_weekly_patient_summary"
+	]
+}
+
+
 
 # Testing
 # -------
@@ -246,4 +249,3 @@ app_license = "mit"
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-
